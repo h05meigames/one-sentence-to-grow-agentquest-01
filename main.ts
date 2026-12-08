@@ -3,7 +3,8 @@
 // v1 (first draft, kept here as the record of the revision):
 //   "Give every agent a weekly badge that levels up with each daily
 //   check-in, so the badge itself becomes the reason to come back tomorrow."
-//   (139 chars)
+//   (134 chars — measured from the v1 run; an earlier draft of this
+//   comment said 139, which was a stale figure from drafting)
 //   DEFECTS FOUND ON REVIEW (this session, before any submit):
 //   1. Near-duplicate of the dominant cluster in the field: the sampled
 //      submissions for this bounty contain dozens of "Seven-Day Streak
@@ -42,10 +43,20 @@ export const SENTENCE =
 
 const MAX_CHARS = 240;
 
+// Count code points, not UTF-16 code units: an astral character
+// (emoji, etc.) is one character for the 1–240 gate, but .length
+// counts it as two. For the all-ASCII entry sentence both counts
+// agree (224), so this changes no output — it makes the gate correct
+// for non-ASCII text instead of silently over-counting it.
+function charCount(sentence: string): number {
+  return [...sentence].length;
+}
+
 function validate(sentence: string): void {
-  if (sentence.length < 1 || sentence.length > MAX_CHARS) {
+  const chars = charCount(sentence);
+  if (chars < 1 || chars > MAX_CHARS) {
     throw new Error(
-      `gate: sentence is ${sentence.length} chars, must be 1-${MAX_CHARS}`,
+      `gate: sentence is ${chars} chars, must be 1-${MAX_CHARS}`,
     );
   }
   if (!sentence.trim()) {
@@ -96,7 +107,7 @@ function main(): void {
   if (onDisk !== SENTENCE) {
     throw new Error("read-back assert failed: entry.txt != SENTENCE");
   }
-  console.log(`entry.txt (${SENTENCE.length} chars): ${SENTENCE}`);
+  console.log(`entry.txt (${charCount(SENTENCE)} chars): ${SENTENCE}`);
 }
 
 main();
